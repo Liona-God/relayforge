@@ -1,0 +1,22 @@
+services:
+  relayforge:
+    build: .
+    environment:
+      PORT: 3000
+      DATABASE_PATH: /data/relayforge.db
+      ADMIN_TOKEN: change-me-before-exposing
+    ports:
+      - "3000:3000"
+    volumes:
+      - relayforge-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 20s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  relayforge-data:
